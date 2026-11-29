@@ -69,7 +69,9 @@ report/       Quarto manuscript
 
 ## Documentation
 
-Technical documentation is available in [`docs/`](docs/).
+Technical documentation is available in [`docs/`](docs/). Start with the [project overview](docs/project/overview.md).
+
+[`AGENTS.md`](AGENTS.md) is the main context file for AI coding agents.
 
 The academic report is developed as a Quarto manuscript in [`report/`](report/).
 
