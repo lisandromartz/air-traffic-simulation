@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.14,<3.15"
 dependencies = [
+    "geopy>=2.5.0",
     "matplotlib>=3.11.2",
     "numpy>=2.5.3",
     "pandas>=3.0.5",
@@ -22,6 +23,8 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "jupyter>=1.1.1",
+    "pandas-stubs>=3.1.2.261202",
+    "pyright>=1.1.414",
     "pytest>=9.1.1",
     "ruff>=0.16.8",
 ]
@@ -45,3 +48,8 @@ select = [
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.14"
+typeCheckingMode = "standard"
