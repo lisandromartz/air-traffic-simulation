@@ -252,8 +252,8 @@ Several aspects of the model require further investigation or definitive decisio
 - Availability and representativeness of historical flight-time data.
 - Estimation of pre-departure and post-arrival operational times.
 - Appropriate stochastic distributions for operational times.
-- Appropriate probabilistic distributions for traffic generation.
-- Treatment of temporal dependence, seasonality and variability in traffic demand.
+- Appropriate probabilistic distributions for traffic generation, including whether the empirical traffic profiles can be replaced by parametric distributions.
+- Treatment of temporal dependence, seasonality and variability in traffic demand, including whether pooling the three IATA summer seasons is justified, and whether the shift of flights between adjacent hours and the persistence of schedules over weeks, found in the residual autocorrelation, need to be modeled.
 - Criteria for determining which flights are eligible for redistribution to or from La Plata.
 - Appropriate level of operational detail for the simulation.
 

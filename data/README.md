@@ -73,6 +73,8 @@ Airports are identified by IATA code inside the project. The FAA codes of the mo
 | File | Produced by | Content |
 |---|---|---|
 | `processed/routes.csv` | `notebooks/data_exploration.ipynb` | Directed routes of the network: observed routes and non-observed candidate routes to LPG, with takeoff counts, geodesic distance, approximate flight time and the cruise speed assumed. |
+| `processed/domestic_flight_distribution.csv` | `notebooks/traffic_profiles.ipynb` | Empirical distribution of domestic takeoffs per hour, by directed route (`origin`, `destination`), `weekday` (0 = Monday) and local `hour`. Each row gives `probability` for a number of `flights`; each cell sums to one. |
+| `processed/international_flight_distribution.csv` | `notebooks/traffic_profiles.ipynb` | Same structure, by network `airport` and `movement_type` (takeoffs to and landings from abroad). |
 
 ## Directory structure
 

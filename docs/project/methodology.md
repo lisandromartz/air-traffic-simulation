@@ -104,6 +104,32 @@ Depending on the characteristics of the observed data, different probability mod
 
 The selected models will be calibrated using historical observations and their assumptions will be documented explicitly.
 
+### 4.1. Current approach: empirical traffic profiles
+
+This is a **working approach** to feed the first version of the simulation, not a validated model. It is implemented in `argentina_air_traffic.traffic.profiles` and built in `notebooks/traffic_profiles.ipynb`.
+
+Let $X(c, d, h)$ be the number of flights of a key $c$ in one hour $h$ of a weekday $d$, in local time. For every weekday-hour cell, the profile is the **empirical distribution** $P(X = k)$, estimated from a complete hourly grid of the analysis period that includes the hours without flights. The simulation samples the number of flights of each hour from the cell's distribution.
+
+* **Domestic traffic:** one profile per directed route, built from takeoffs. Landings are not generated separately, since each flight lands at its destination after its flight time. Observed landings are kept for validation.
+* **International traffic:** one profile per network airport and direction (takeoffs to and landings from abroad), aggregating all foreign counterparts, which are not simulated.
+* Scheduled and non-scheduled flights are counted together.
+* Flights are independent entities. Aircraft are not tracked across flights, since the data does not link takeoffs and landings of the same aircraft.
+
+The full distribution is used instead of the expected count $E[X]$ or the occurrence probability $P(X \geq 1)$. The probability of occurrence cannot represent hours with several flights on the same route or at the same airport, which are common on busy routes.
+
+Working assumptions and deferred analyses:
+
+* **Pooled seasons.** The three IATA summer seasons are pooled, which gives 91 observations per cell. Domestic traffic in 2024 was about 13 % lower than in 2023 and 2025, so pooling mixes slightly different demand levels. Comparing the profiles across seasons is deferred.
+* **Empirical vs. parametric distributions.** Comparing the empirical distributions against parametric ones (e.g. Poisson) is deferred. A preliminary check found that active cells are underdispersed (median variance-to-mean ratio of about 0.77), which is consistent with scheduled traffic and does not support a Poisson or negative binomial model without further analysis.
+* **Temporal dependence.** Sampling each hour from its cell assumes that hourly counts are independent once their weekday-hour cell is known. The daily and weekly periodicity that dominates the autocorrelation of the raw hourly series is already captured by the profile, so the raw autocorrelation function (ACF) says little about this assumption, and comparing raw ACFs of simulated and observed series is not an informative validation, since the simulation reproduces that periodicity by construction. The assumption is checked instead with the **ACF of the residuals**, the observed counts minus the mean of their cell. The partial autocorrelation function (PACF), used to choose the order of autoregressive models, is not needed while no such model is considered.
+
+  A preliminary, exploratory check on AEP → COR in the 2023 season (5,208 hours; 95 % band ±0.027) found two departures from independence:
+
+  * a negative residual autocorrelation at lag 1 h (−0.13): flights shift between adjacent hours, so independent sampling would overstate variability over windows of two or three hours;
+  * a positive residual autocorrelation at weekly lags that decays slowly (+0.31 at 1 week, +0.18 at 4 weeks): schedules persist for several weeks and then change, so a profile pooled over 91 weeks averages different schedules. This is related to the pooling of seasons.
+
+  Whether these effects matter for the simulation results is an open question.
+
 ## 5. Discrete-event simulation
 
 The simulation is implemented using SimPy.
