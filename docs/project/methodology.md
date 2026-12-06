@@ -46,6 +46,38 @@ The preprocessing stage includes:
 
 The resulting datasets are used as the basis for both statistical analysis and model calibration.
 
+The criteria currently applied are listed below, in the order they are applied. They are implemented in `argentina_air_traffic.data.preprocessing`, and their effect on the data is shown in `notebooks/data_exploration.ipynb`. Data sources and column translations are documented in [`data/README.md`](../../data/README.md).
+
+1. **Commercial traffic.** Only the scheduled (*Regular*) and non-scheduled (*No Regular*) flight classes are kept. How non-scheduled traffic enters the traffic model is still an open question.
+2. **Self-loops.** Movements whose airport and counterpart are the same are removed. Their purpose is unknown, and they do not represent movement between airports.
+3. **Timestamps.** The source records UTC dates and times. They are parsed as UTC into a canonical `timestamp_utc`, from which `timestamp_local` (America/Argentina/Buenos_Aires, UTC−3) is derived for time-of-day and day-of-week analysis.
+4. **Analysis period.** The IATA summer season of each year from 2023 to 2025, as the half-open UTC interval `[last Sunday of March 00:00, last Sunday of October 00:00)`. This restricts the analysis to a consistent schedule period.
+5. **Airport network.** The selected airports are the ten with the most commercial movements **within the analysis period**: AEP, EZE, COR, MDZ, BRC, SLA, IGR, NQN, FDO and TUC (IATA codes; `argentina_air_traffic.config`). The period is applied before the selection so that the network represents the same data the model is calibrated with. Movements are kept when their airport belongs to the network and, for domestic movements, their counterpart does too. International movements are kept whatever their foreign counterpart.
+
+   The choice of period affects the selection. Over the full 2023–2025 period, USH (Ushuaia) would be included instead of TUC (Tucumán). Its tourist peak falls in the southern summer, which is outside the IATA summer season. The two airports differ by less than 0.1 percentage points of the movements, so the cutoff at ten airports is a convention rather than a natural break in the data.
+
+### 2.1. Routes
+
+Routes are **directed** airport pairs: A → B and B → A are different routes. Observed routes are extracted from domestic takeoffs in the analysis period, where the airport is the origin and the counterpart the destination. Each route records its number of observed takeoffs. That count is not needed for distances, but it shows how frequent the route is: frequencies range from a single takeoff (IGR ↔ MDZ) to several thousand (AEP → COR).
+
+La Plata (LPG) has no commercial traffic in the data. Since redistribution scenarios need routes between LPG and the rest of the network, both directions between LPG and every network airport are added as **non-observed** candidate routes.
+
+### 2.2. Flight time approximation
+
+This is a **working assumption**, not a validated model. Flight time is approximated as
+
+$$
+t_{\text{flight,min}} = \frac{60 \cdot d_{\text{geodesic,km}}}{v_{\text{cruise,km/h}}}
+$$
+
+where $d$ is the WGS-84 geodesic distance between the airports' reference points (`geopy`) and $v$ is a single assumed cruise speed for all routes (`config.ASSUMED_CRUISE_SPEED_KMH`). Distances are static route attributes, computed once and not recalculated during simulation runs.
+
+Limitations:
+
+* The geodesic distance is not the distance actually flown. It ignores airways, detours, departure and arrival procedures and operating conditions.
+* A constant cruise speed ignores climb and descent. The approximation is weakest on short routes: AEP–FDO (about 20 km) and AEP–EZE (about 31 km) yield 1–2 minutes.
+* The cruise speed is not estimated from data. A possible refinement is a representative speed per route, derived from the aircraft types operating it.
+
 ## 3. Traffic characterization
 
 The observed traffic is analyzed to identify its main spatial and temporal characteristics.

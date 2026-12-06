@@ -187,6 +187,7 @@ Main technologies and tools include:
 - Quarto — academic report development.
 - pytest — automated testing.
 - Ruff — linting and formatting.
+- Pyright — static type checking.
 - uv — dependency and environment management.
 
 The technology stack may evolve as the project develops, provided that changes are justified and documented.
@@ -242,7 +243,12 @@ Several aspects of the model require further investigation or definitive decisio
 - Treatment of non-regular traffic in the probabilistic traffic model.
 - Availability and reliability of airport capacity data.
 - Appropriate representation of airport capacity and its operational constraints.
-- Adequacy of the geodesic distance and average cruising speed approximation for estimating flight duration.
+- Adequacy of the geodesic distance and average cruising speed approximation for estimating flight duration, and the value of the assumed cruise speed.
+- Treatment of very short routes (AEP–FDO, AEP–EZE), possibly positioning flights, for which the approximation yields unrealistic flight times of 1–2 minutes.
+- Representativeness of FDO (San Fernando), whose commercial traffic is almost entirely non-scheduled and carries very few passengers.
+- Sensitivity of the network to the selection criterion: the cutoff at ten airports separates TUC and USH by less than 0.1 percentage points of the movements, and the ranking depends on the analysis period.
+- Treatment of sporadic routes, some with only a few takeoffs over the analysis period, and whether a minimum frequency is required for a route to be simulated.
+- Treatment of international traffic and its foreign counterparts in the simulation.
 - Availability and representativeness of historical flight-time data.
 - Estimation of pre-departure and post-arrival operational times.
 - Appropriate stochastic distributions for operational times.
