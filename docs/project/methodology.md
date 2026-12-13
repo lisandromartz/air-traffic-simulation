@@ -148,6 +148,40 @@ The main simulation components are:
 
 Flight demand is generated according to the probabilistic traffic models obtained in the previous stages.
 
+### 5.1. Current model: demand, flights and runway capacity
+
+This is a **working approach** for the first version of the simulation, not a validated model. It is implemented in `argentina_air_traffic.simulation`; the module structure is described in [`architecture.md`](architecture.md#simulation).
+
+**Clock.** Simulation time is measured in minutes, and $t = 0$ is a Monday at 00:00 local time, the reference of the profile cells. The week repeats, so every instant maps to a weekday-hour cell.
+
+**Demand generation.** At the start of every hour, the number of flights of each profile key (§4.1) is sampled from the distribution of the current cell. Each flight then gets a scheduled instant within the hour, sampled **uniformly**. The profiles give the number of flights per hour but not their timing within the hour, so the uniform distribution is a working assumption. Observed schedules tend to cluster at certain minutes, so it may understate peaks over windows shorter than an hour. Keys and hours are sampled independently of each other.
+
+**Scheduled instant.** The scheduled instant of a flight is its **first movement request** in the network: the takeoff request for domestic and outbound international flights, and the landing request for inbound international flights. Since the profiles count observed movements, the scheduled instants reproduce the observed movement times.
+
+The observed times already include the delays of the real operation, but the simulation uses them as the times at which flights **want** to move, and adds its own waiting for capacity. This has two consequences for interpreting results:
+
+* In a baseline scenario with realistic capacity, the simulated waiting should be small, since the observed traffic did operate. Large waiting there points to a capacity representation that is too restrictive, or to the independent sampling grouping more movements in an hour than were ever observed.
+* In scenarios with reduced capacity, the additional waiting relative to the baseline is the effect under study.
+
+**Flight life cycle.** Each flight is a SimPy process with the following stages, skipping the movements it does not make in the network:
+
+1. Wait until the scheduled instant.
+2. Takeoff: request and hold a runway at the origin.
+3. Flight: the route's flight time (§2.2).
+4. Landing: request and hold a runway at the destination.
+5. Post-arrival: a fixed operational time.
+
+Pre-departure operations happen before the scheduled instant and are **not simulated**, because they use no resource yet. Including them in the process would shift every takeoff by the pre-departure time relative to the profiles. Domestic landings are not sampled: they result from the takeoff, the flight time and the waiting at the destination. International flights have a single movement in the network, since their foreign end is not simulated. Flights are independent entities (§4.1).
+
+**Runway capacity.** Each airport has a SimPy resource with one slot per runway. Every takeoff and landing holds a slot for a fixed **runway occupancy time** and waits in first-come, first-served order when all slots are busy. Takeoffs and landings share the runways. The instant of a movement is the instant its runway is granted. Hourly capacity is not declared: it emerges as runways × 60 / occupancy.
+
+Limitations and pending choices:
+
+* The number of runways and the occupancy time of each airport have not been determined.
+* The occupancy time is constant and the same for takeoffs and landings, and runway configuration, separation rules and weather are not represented.
+* Pre-departure and post-arrival times are constants, and their values have not been estimated.
+* The flight time starts when the aircraft leaves the origin runway, so the time between takeoff and landing is the occupancy time plus the flight time.
+
 ## 6. Capacity and disruption scenarios
 
 The simulation is used to evaluate different operating conditions.

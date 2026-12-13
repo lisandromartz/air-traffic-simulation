@@ -46,6 +46,19 @@ Contains the discrete-event simulation implemented using SimPy.
 
 It represents airports, flights, resources, delays, queues and disruptions.
 
+The implemented modules live in `argentina_air_traffic.simulation`:
+
+| Module | Responsibility | Uses SimPy |
+|---|---|---|
+| `inputs` | Loads and validates the traffic profiles and flight times into lookup structures indexed by weekday-hour cell. | No |
+| `airport` | `Airport`: a network airport and its capacity, exposed to flights only through `use_runway`. | Yes |
+| `flight` | `Flight` (definition and record of a flight), `OperationalTimes` and the `life_cycle` process. | Yes |
+| `demand` | Clock-to-cell conversion, sampling functions and the `demand_generator` process. | Yes |
+
+Dependencies go in one direction: `demand` uses `inputs`, `flight` and `airport`, and `flight` uses `airport`. The sampling functions and the loading of inputs do not depend on SimPy, so they can be tested without running a simulation. The modelling choices behind these components are described in [`methodology.md`](methodology.md#51-current-model-demand-flights-and-runway-capacity).
+
+Scenario configuration, result recording and the runner that assembles a simulation are not implemented yet.
+
 ### Scenarios
 
 Defines the configurations used to run the different experimental conditions.

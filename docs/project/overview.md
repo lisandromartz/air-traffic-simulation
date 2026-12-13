@@ -100,7 +100,7 @@ The conceptual flight lifecycle consists of the following stages:
 
 The current modeling approach distinguishes between operational times and flight duration.
 
-Takeoff and landing are represented as movement events rather than independently modeled operational processes. Their occurrence is included in the overall flight duration.
+Takeoff and landing are represented as movements that hold airport capacity for a runway occupancy time. This is how airport capacity is currently represented. The occupancy time is not part of the flight duration: the time between takeoff and landing is the occupancy time plus the flight duration. The details are described in [`methodology.md`](methodology.md#51-current-model-demand-flights-and-runway-capacity).
 
 The current approach to estimating flight duration is based on geodesic distance between airports and an assumed average cruising speed. This is a simplified approximation whose justification and limitations must be documented and evaluated.
 
@@ -254,6 +254,9 @@ Several aspects of the model require further investigation or definitive decisio
 - Appropriate stochastic distributions for operational times.
 - Appropriate probabilistic distributions for traffic generation, including whether the empirical traffic profiles can be replaced by parametric distributions.
 - Treatment of temporal dependence, seasonality and variability in traffic demand, including whether pooling the three IATA summer seasons is justified, and whether the shift of flights between adjacent hours and the persistence of schedules over weeks, found in the residual autocorrelation, need to be modeled.
+- Timing of flights within the hour, currently sampled uniformly, and whether the observed distribution of minutes is needed.
+- Effect of sampling routes and airports independently, which can group more movements at an airport in one hour than were ever observed.
+- Interpretation of the waiting simulated in the baseline scenario, given that observed movement times, which already include real delays, are used as the times at which flights want to move.
 - Criteria for determining which flights are eligible for redistribution to or from La Plata.
 - Appropriate level of operational detail for the simulation.
 
